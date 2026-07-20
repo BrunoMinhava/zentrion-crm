@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zentrion CRM</title>
+  <link rel="stylesheet" href="/dashboard/style.css?v=59" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Z</div>
+        <div class="brand-text">
+          <h1>Zentrion</h1>
+          <p>CRM de Orçamentos</p>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="sidebar-label">Estado do sistema</span>
+        <div class="sync-box">
+          <div class="sync-dot"></div>
+          <span id="syncStatus">pronto</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="sidebar-label">Módulos</span>
+        <div class="sidebar-actions">
+          <button id="tabCrmBtn" class="btn primary full">CRM</button>
+          <button id="tabAlertsBtn" class="btn ghost full">Alertas</button>
+          <button id="tabNefsBtn" class="btn ghost full">NEFs</button>
+          <button id="tabCalBtn" class="btn ghost full cal-tab-btn">
+            Calendário
+            <span id="calSidebarBadge" class="cal-sidebar-badge" style="display:none">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="sidebar-label">Ações rápidas</span>
+        <div class="sidebar-actions">
+          <button id="syncBtn" class="btn primary full">Sync emails</button>
+          <button id="refreshBtn" class="btn ghost full">Atualizar</button>
+          <button id="importExcelBtn" class="btn ghost full">Importar Excel</button>
+        </div>
+      </div>
+
+      <div class="sidebar-card" id="crmFiltersCard">
+        <span class="sidebar-label">Filtros CRM</span>
+        <div class="filters-stack">
+          <label class="field-label" for="q">Pesquisar</label>
+          <input id="q" class="input" type="text" placeholder="Referência, cliente ou email" />
+
+          <label class="field-label" for="estado">Estado</label>
+          <select id="estado" class="input">
+            <option value="">Todos</option>
+            <option value="Ativo">Ativo</option>
+            <option value="A confirmar">A confirmar</option>
+            <option value="Concluído">Concluído</option>
+            <option value="Não comprado">Não comprado</option>
+          </select>
+
+          <label class="field-label" for="prioridadeFiltro">Prioridade</label>
+          <select id="prioridadeFiltro" class="input">
+            <option value="">Todas</option>
+            <option value="Alta">Alta</option>
+            <option value="Média">Média</option>
+            <option value="Baixa">Baixa</option>
+          </select>
+
+          <label class="field-label" for="tagFiltro">Tag</label>
+          <input id="tagFiltro" class="input" type="text" placeholder="Ex: ICP, Urgente" />
+        </div>
+      </div>
+
+      <div class="sidebar-card hidden" id="nefActionsCard">
+        <span class="sidebar-label">Importar NEF</span>
+        <div class="filters-stack">
+          <input id="nefPdfInput" class="input" type="file" accept="application/pdf" style="display:none" />
+          <button id="uploadNefBtn" class="btn primary full">Carregar PDF</button>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <span>Zentrion Internal</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- CRM -->
+      <section id="crmView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Painel interno</p>
+            <h2>Dashboard de orçamentos</h2>
+          </div>
+          <div class="topbar-note topbar-actions">
+            <span id="saveAllInfo" class="status-pill">Sem alterações por guardar</span>
+            <button id="novoOrBtn" class="btn ghost" title="Criar orçamento manualmente">+ Novo OR</button>
+            <button id="saveAllBtn" class="btn primary" disabled>Guardar alterações</button>
+            <button id="exportCsvBtn" class="btn ghost">Exportar filtrado</button>
+          </div>
+        </header>
+
+        <section class="panel quick-filters-panel">
+          <div class="panel-head quick-head">
+            <div>
+              <p class="panel-label">Operação diária</p>
+              <h3>Filtros rápidos</h3>
+            </div>
+            <div class="mode-toggle">
+              <button class="btn ghost mode-btn active" data-mode="operacional">Modo Operacional</button>
+              <button class="btn ghost mode-btn" data-mode="gestao">Modo Gestão</button>
+            </div>
+          </div>
+          <div class="quick-filter-bar">
+            <button class="quick-filter-btn active" data-quick="">Todos</button>
+            <button class="quick-filter-btn" data-quick="Novos">Novos</button>
+            <button class="quick-filter-btn" data-quick="Ativos">Ativos</button>
+            <button class="quick-filter-btn" data-quick="A confirmar">A confirmar</button>
+            <button class="quick-filter-btn" data-quick="Concluídos">Concluídos</button>
+            <button class="quick-filter-btn" data-quick="Não comprados">Não comprados</button>
+            <button class="quick-filter-btn" data-quick="Sem resposta">Sem resposta</button>
+            <button class="quick-filter-btn" data-quick="Com notas">Com notas</button>
+            <button class="quick-filter-btn" data-quick="Prioridade alta">Prioridade alta</button>
+            <button class="quick-filter-btn" data-quick="Por rever">Por rever</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-label">Tabela principal</p>
+              <h3>Orçamentos</h3>
+            </div>
+          </div>
+
+          <div class="table-wrap orcamentos-wrap">
+            <div id="orcamentosList" class="orc-list"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ALERTAS -->
+      <section id="alertsView" class="hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Monitorização</p>
+            <h2>Alertas e priorização</h2>
+          </div>
+          <div class="topbar-note">
+            <span id="alertsSummary" class="status-pill">A carregar alertas...</span>
+          </div>
+        </header>
+
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-ativo">
+            <div class="kpi-title">Ativo</div>
+            <div id="kAtivo" class="kpi-value">0</div>
+            <div class="kpi-sub">A aguardar evolução</div>
+          </article>
+
+          <article class="kpi-card kpi-confirmar">
+            <div class="kpi-title">A confirmar</div>
+            <div id="kConfirmar" class="kpi-value">0</div>
+            <div class="kpi-sub">Precisa validação</div>
+          </article>
+
+          <article class="kpi-card kpi-concluido">
+            <div class="kpi-title">Concluído</div>
+            <div id="kConcluido" class="kpi-value">0</div>
+            <div class="kpi-sub">Com FT / fechado</div>
+          </article>
+
+          <article class="kpi-card kpi-nao">
+            <div class="kpi-title">Não comprado</div>
+            <div id="kNao" class="kpi-value">0</div>
+            <div class="kpi-sub">Sem avanço</div>
+          </article>
+
+          <article class="kpi-card kpi-follow">
+            <div class="kpi-title">Follow-ups</div>
+            <div id="kFollow" class="kpi-value">0</div>
+            <div class="kpi-sub">Acompanhar</div>
+          </article>
+
+          <article class="kpi-card kpi-follow">
+            <div class="kpi-title">Novos (mês)</div>
+            <div id="kNovosMes" class="kpi-value">0</div>
+            <div class="kpi-sub">Entradas no mês</div>
+          </article>
+
+          <article class="kpi-card kpi-concluido">
+            <div class="kpi-title">Conversão mês</div>
+            <div id="kConversaoMes" class="kpi-value">0%</div>
+            <div class="kpi-sub">Concluídos / enviados</div>
+          </article>
+
+          <article class="kpi-card kpi-pipeline">
+            <div class="kpi-title">Pipeline activo</div>
+            <div id="kPipeline" class="kpi-value">—</div>
+            <div class="kpi-sub">Valor total em aberto</div>
+          </article>
+        </section>
+
+        <section class="alerts-layout">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-label">Feed</p>
+                <h3>Lista de alertas</h3>
+              </div>
+            </div>
+            <div id="notificationsBox" class="notifications-list alerts-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-label">Detalhe</p>
+                <h3>Informação do alerta</h3>
+              </div>
+            </div>
+            <div id="alertDetailBox" class="alert-detail-box">
+              Seleciona um alerta para veres mais informação.
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <!-- NEFS -->
+      <section id="nefsView" class="hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Centro de compras</p>
+            <h2>NEFs e Compras</h2>
+          </div>
+          <div class="topbar-note nef2-header-actions">
+            <span id="nefStatus" class="status-pill">Pronto</span>
+            <button id="syncNefBtnInline" class="btn ghost">Sync IMAP</button>
+            <button id="openQuickNefUpload" class="btn primary">+ Nova NEF</button>
+          </div>
+        </header>
+
+        <!-- KPI row -->
+        <div class="nef2-kpi-row">
+          <div class="nef2-kpi-card">
+            <span class="nef2-kpi-label">Fornecedores</span>
+            <strong id="nefKpiFornecedores">—</strong>
+          </div>
+          <div class="nef2-kpi-card">
+            <span class="nef2-kpi-label">Total NEFs</span>
+            <strong id="nefKpiTotal">—</strong>
+          </div>
+          <div class="nef2-kpi-card nef2-kpi-warn">
+            <span class="nef2-kpi-label">Pendentes</span>
+            <strong id="nefKpiPendentes">—</strong>
+          </div>
+          <div class="nef2-kpi-card nef2-kpi-ok">
+            <span class="nef2-kpi-label">Concluídas</span>
+            <strong id="nefKpiConcluidas">—</strong>
+          </div>
+          <div class="nef2-kpi-card nef2-kpi-blue">
+            <span class="nef2-kpi-label">Valor Total</span>
+            <strong id="nefKpiValor">—</strong>
+          </div>
+        </div>
+
+        <!-- 2-column workspace -->
+        <div class="nef2-workspace">
+          <!-- Left: Suppliers sidebar -->
+          <aside class="panel nef2-sidebar">
+            <div class="panel-head">
+              <div>
+                <p class="panel-label">Filtrar</p>
+                <h3>Fornecedores</h3>
+              </div>
+            </div>
+            <div class="nef2-sidebar-search">
+              <input id="nefSupplierSearch" class="input" type="text" placeholder="Pesquisar fornecedor..." />
+            </div>
+            <div class="nef2-supplier-list" id="nefSuppliersList"></div>
+          </aside>
+
+          <!-- Right: Documents table -->
+          <div class="panel nef2-main">
+            <div class="panel-head nef2-main-head">
+              <div>
+                <p class="panel-label">Documentos</p>
+                <h3 id="nefDocsTitle">Todas as NEFs</h3>
+              </div>
+              <div class="nef2-main-filters">
+                <input id="nefDocSearch" class="input" type="text" placeholder="Pesquisar referência..." />
+                <select id="nefEstadoFilter" class="input">
+                  <option value="">Todos os estados</option>
+                  <option value="Pendente">Pendente</option>
+                  <option value="Chegou">Chegou</option>
+                  <option value="Concluída">Concluída</option>
+                  <option value="Incompleta">Incompleta</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap nef2-table-wrap">
+              <table class="crm-table nef2-table">
+                <thead>
+                  <tr>
+                    <th>Ref. NEF</th>
+                    <th>Fornecedor</th>
+                    <th>Data</th>
+                    <th>Valor</th>
+                    <th>Estado</th>
+                    <th>Faturas</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="nefDocsList"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDÁRIO -->
+      <section id="calendarView" class="hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Agenda interna</p>
+            <h2>Calendário de Eventos</h2>
+          </div>
+          <div class="topbar-actions">
+            <span id="calPendingInfo" class="status-pill" style="display:none">0 pendentes</span>
+            <button id="calAddBtn" class="btn primary">+ Novo evento</button>
+          </div>
+        </header>
+
+        <div class="cal-owner-tabs">
+          <button class="cal-owner-tab active" data-owner="rui_almeida">Rui Almeida</button>
+          <button class="cal-owner-tab" data-owner="tiago_ramos">Tiago Ramos</button>
+          <button class="cal-owner-tab" data-owner="marta_ferreira">Marta Ferreira</button>
+          <button class="cal-owner-tab cal-owner-tab-geral" data-owner="geral">Geral</button>
+        </div>
+
+        <section class="panel">
+          <div id="calendarList" class="cal-event-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Calendário -->
+  <div id="modalCalEvent" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width:500px;width:96%">
+      <div class="modal-head">
+        <h3 id="calEventModalTitle">Novo Evento</h3>
+        <button id="closeCalEventModalBtn" class="btn ghost">✕</button>
+      </div>
+      <div class="modal-body" style="display:grid;gap:14px;padding:20px">
+        <div>
+          <label class="field-label">Para quem</label>
+          <select id="calOwnerSelect" class="input">
+            <option value="rui_almeida">Rui Almeida</option>
+            <option value="tiago_ramos">Tiago Ramos</option>
+            <option value="marta_ferreira">Marta Ferreira</option>
+            <option value="geral">Geral (todos)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Título *</label>
+          <input id="calTitleInput" class="input" type="text" placeholder="Ex: Ligar a João Silva, Reunião, Validade extintores…" />
+        </div>
+        <div>
+          <label class="field-label">Notas</label>
+          <textarea id="calNotesInput" class="textarea" rows="2" placeholder="Opcional"></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label class="field-label">Data</label>
+            <input id="calDateInput" class="input" type="date" />
+          </div>
+          <div>
+            <label class="field-label">Hora</label>
+            <input id="calTimeInput" class="input" type="time" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Recorrência</label>
+          <div class="cal-rec-wrap">
+            <label class="cal-rec-radio">
+              <input type="radio" name="calRec" id="calRecOnce" value="once" checked />
+              <span>Uma vez (apaga depois de notificar)</span>
+            </label>
+            <label class="cal-rec-radio">
+              <input type="radio" name="calRec" id="calRecRepeat" value="repeat" />
+              <span>Repetir de</span>
+            </label>
+            <div id="calRepeatFields" class="cal-repeat-fields" style="display:none">
+              <input type="number" id="calRepeatValue" class="input" min="1" value="1" style="width:80px;flex-shrink:0" />
+              <select id="calRepeatUnit" class="input" style="width:auto;flex:1">
+                <option value="seconds">segundos</option>
+                <option value="minutes">minutos</option>
+                <option value="hours">horas</option>
+                <option value="days" selected>dias</option>
+                <option value="weeks">semanas</option>
+                <option value="months">meses</option>
+                <option value="years">anos</option>
+              </select>
+              <span style="white-space:nowrap;align-self:center;color:var(--muted);font-size:13px">em <span id="calRepeatValue2">1</span> <span id="calRepeatUnit2">dias</span></span>
+            </div>
+          </div>
+        </div>
+        <p id="calEventErr" class="status-pill" style="display:none;color:var(--danger)"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelCalEventBtn" class="btn ghost">Cancelar</button>
+        <button id="confirmCalEventBtn" class="btn primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalhe NEF -->
+  <div id="nefDetailModal" class="modal hidden">
+    <div class="modal-card nef-detail-modal-card">
+      <div class="modal-head nef-modal-head">
+        <div>
+          <p class="panel-label">Detalhe de NEF</p>
+          <h3 id="nefDetailTitle">Seleciona uma NEF</h3>
+        </div>
+        <button id="closeNefDetailModal" class="btn ghost">Fechar</button>
+      </div>
+      <div class="modal-body nef-modal-body">
+        <div class="nef-modal-main">
+          <div class="nef-detail-form" id="nefMeta"></div>
+          <div class="table-wrap nef-raw-wrap hidden">
+            <label class="field-label" for="nefRawText">Texto lido do PDF</label>
+            <textarea id="nefRawText" class="textarea" readonly></textarea>
+          </div>
+        </div>
+        <div class="nef-modal-side">
+          <div class="nef-pdf-box">
+            <iframe id="nefPdfFrame" title="PDF da NEF"></iframe>
+          </div>
+          <div class="table-wrap nef-items-wrap hidden">
+            <table class="crm-table compact">
+              <thead>
+                <tr>
+                  <th>Ref</th><th>Descrição</th><th>Qtd</th><th>Preço</th><th>Valor</th><th>Localização</th>
+                </tr>
+              </thead>
+              <tbody id="nefItemsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalhe Orçamento -->
+  <div id="modalOrcamento" class="modal hidden">
+    <div class="modal-card modal-md modal-orcamento-card">
+      <div class="modal-head modal-orcamento-head">
+        <div>
+          <p class="panel-label">Detalhe do orçamento</p>
+          <h3 id="orcDetailRef">OR_0000/0</h3>
+        </div>
+        <button id="closeModalOrcamento" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body modal-orcamento-body">
+        <div class="orc-modal-sections">
+          <section class="orc-modal-section">
+            <h4 class="orc-modal-title">Identificação</h4>
+            <div class="orc-modal-grid">
+              <div>
+                <label class="field-label" for="orcDetailCliente">Cliente</label>
+                <input id="orcDetailCliente" class="input" type="text" />
+              </div>
+              <div>
+                <label class="field-label" for="orcDetailEmail">Email</label>
+                <input id="orcDetailEmail" class="input" type="text" />
+              </div>
+              <div>
+                <label class="field-label" for="orcDetailFt">FT Associada</label>
+                <input id="orcDetailFt" class="input" type="text" placeholder="FT2026/001" />
+              </div>
+            </div>
+          </section>
+
+          <section class="orc-modal-section">
+            <h4 class="orc-modal-title">Estado e classificação</h4>
+            <div class="orc-modal-grid">
+              <div>
+                <label class="field-label" for="orcDetailEstado">Estado</label>
+                <select id="orcDetailEstado" class="input">
+                  <option value="Ativo">Ativo</option>
+                  <option value="A confirmar">A confirmar</option>
+                  <option value="Concluído">Concluído</option>
+                  <option value="Não comprado">Não comprado</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="orcDetailPrioridade">Prioridade</label>
+                <select id="orcDetailPrioridade" class="input">
+                  <option value="Alta">Alta</option>
+                  <option value="Média">Média</option>
+                  <option value="Baixa">Baixa</option>
+                </select>
+              </div>
+              <div class="full">
+                <label class="field-label" for="orcDetailTags">Tags</label>
+                <input id="orcDetailTags" class="input" type="text" placeholder="Ex: Laboratório, Urgente" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="orc-modal-section">
+          <h4 class="orc-modal-title">Documento PDF</h4>
+          <div id="orcPdfStatus" class="orc-pdf-status"></div>
+          <input type="file" id="orcPdfInput" accept=".pdf" style="display:none" />
+          <button id="orcPdfUploadBtn" class="btn ghost" style="margin-top:6px">Associar PDF</button>
+        </section>
+
+        <section class="orc-modal-section">
+          <h4 class="orc-modal-title">Notas e controlo</h4>
+          <label class="field-label" for="orcDetailNotas">Notas</label>
+          <textarea id="orcDetailNotas" class="textarea" placeholder="Escreve notas internas deste orçamento..."></textarea>
+
+          <label class="field-label" for="orcDetailMotivo">Motivo de perdido</label>
+          <input id="orcDetailMotivo" class="input" type="text" placeholder="Preço, sem resposta, concorrência..." />
+
+          <div class="detail-switches modal-switches">
+            <label class="switch-row"><input id="orcDetailSeen" type="checkbox" /> Marcar como lido</label>
+            <label class="switch-row"><input id="orcDetailHot" type="checkbox" /> Cliente quente/importante</label>
+          </div>
+        </section>
+
+        <div class="detail-columns modal-detail-columns">
+          <div class="detail-column modal-detail-column">
+            <div class="panel-head inner">
+              <div>
+                <p class="panel-label">Timeline</p>
+                <h3>Eventos</h3>
+              </div>
+            </div>
+            <div id="orcTimeline" class="timeline-list"></div>
+          </div>
+          <div class="detail-column modal-detail-column">
+            <div class="panel-head inner">
+              <div>
+                <p class="panel-label">Tarefas</p>
+                <h3>Plano rápido</h3>
+              </div>
+            </div>
+            <div class="task-create">
+              <input id="orcTaskTitle" class="input" type="text" placeholder="Ex: ligar cliente amanhã" />
+              <select id="orcTaskPriority" class="input">
+                <option value="Alta">Alta</option>
+                <option value="Média">Média</option>
+                <option value="Baixa">Baixa</option>
+              </select>
+              <button id="addOrcTaskBtn" class="btn primary">Adicionar tarefa</button>
+            </div>
+            <div id="orcTasks" class="task-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions modal-orcamento-actions">
+        <span id="orcSaveStatus" class="orc-save-status"></span>
+        <button id="applyOrcDetailBtn" class="btn primary">Guardar e fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Follow-up -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div>
+          <p class="panel-label">Follow-up</p>
+          <h3 id="modalRef">Ref:</h3>
+        </div>
+        <button id="closeModal" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label" for="mTo">Para</label>
+        <input id="mTo" class="input" type="text" />
+
+        <label class="field-label" for="mSubj">Assunto</label>
+        <input id="mSubj" class="input" type="text" />
+
+        <label class="field-label" for="mBody">Mensagem</label>
+        <textarea id="mBody" class="textarea"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button id="copyBtn" class="btn ghost">Copiar mensagem</button>
+        <button id="openMailBtn" class="btn primary">Abrir email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Associar FT -->
+  <div id="modalFt" class="modal hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <div>
+          <p class="panel-label">Conclusão</p>
+          <h3 id="modalFtRef">Associar FT</h3>
+        </div>
+        <button id="closeModalFt" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label" for="ftOrSelect">Orçamento</label>
+        <select id="ftOrSelect" class="input"></select>
+
+        <label class="field-label" for="ftRefInput">Referência FT</label>
+        <input id="ftRefInput" class="input" type="text" placeholder="FT2026/76" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="confirmAssocBtn" class="btn primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cliente -->
+  <div id="modalCliente" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <p class="panel-label">Ficha de cliente</p>
+          <h3 id="cliEmail">cliente@email.com</h3>
+        </div>
+        <button id="closeModalCliente" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="cliStats" class="client-stats"></div>
+
+        <div class="client-history">
+          <div class="panel-head inner">
+            <div>
+              <p class="panel-label">Histórico</p>
+              <h3>Orçamentos deste cliente</h3>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="crm-table compact">
+              <thead>
+                <tr>
+                  <th>Referência</th>
+                  <th>Data envio</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="cliHist"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal nova NEF interna -->
+  <div id="modalNefUpload" class="modal hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div>
+          <p class="panel-label">Nova NEF</p>
+          <h3>Dados lidos do PDF</h3>
+        </div>
+        <button id="closeModalNefUpload" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label" for="uploadSupplierName">Fornecedor</label>
+        <input id="uploadSupplierName" class="input" type="text" />
+
+        <label class="field-label" for="uploadSupplierDocNumber">NEF do fornecedor</label>
+        <input id="uploadSupplierDocNumber" class="input" type="text" />
+
+        <label class="field-label" for="uploadSupplierDocDate">Data</label>
+        <input id="uploadSupplierDocDate" class="input" type="text" />
+
+        <label class="field-label" for="uploadSupplierTotal">Total</label>
+        <input id="uploadSupplierTotal" class="input" type="text" />
+
+        <label class="field-label" for="uploadOurNefRef">Nossa NEF</label>
+        <input id="uploadOurNefRef" class="input" type="text" placeholder="Ex: NEF 2026/69" />
+
+        <label class="field-label" for="uploadNefNotes">Observações</label>
+        <textarea id="uploadNefNotes" class="textarea" placeholder="Opcional"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button id="cancelNefSaveBtn" class="btn ghost">Cancelar</button>
+        <button id="confirmNefSaveBtn" class="btn primary">Criar NEF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Criar Orçamento manualmente -->
+  <div id="modalNovoOr" class="modal hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div>
+          <p class="panel-label">Orçamento</p>
+          <h3>Criar manualmente</h3>
+        </div>
+        <button id="closeModalNovoOr" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body" style="display:grid;gap:10px;">
+        <div>
+          <label class="field-label" for="novoOrRef">Referência *</label>
+          <input id="novoOrRef" class="input" type="text" placeholder="OR_2026/336" />
+        </div>
+        <div>
+          <label class="field-label" for="novoOrCliente">Cliente</label>
+          <input id="novoOrCliente" class="input" type="text" placeholder="Nome do cliente" />
+        </div>
+        <div>
+          <label class="field-label" for="novoOrEmail">Email do cliente</label>
+          <input id="novoOrEmail" class="input" type="email" placeholder="cliente@exemplo.pt" />
+        </div>
+        <div>
+          <label class="field-label" for="novoOrData">Data de envio</label>
+          <input id="novoOrData" class="input" type="date" />
+        </div>
+        <div>
+          <label class="field-label" for="novoOrValor">Valor (€)</label>
+          <input id="novoOrValor" class="input" type="number" step="0.01" min="0" placeholder="Opcional" />
+        </div>
+        <div>
+          <label class="field-label" for="novoOrEstado">Estado</label>
+          <select id="novoOrEstado" class="input">
+            <option value="Ativo">Ativo</option>
+            <option value="A confirmar">A confirmar</option>
+            <option value="Concluído">Concluído</option>
+            <option value="Não comprado">Não comprado</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="novoOrNotas">Notas</label>
+          <textarea id="novoOrNotas" class="textarea" placeholder="Opcional" rows="2"></textarea>
+        </div>
+        <p id="novoOrErr" class="status-pill" style="display:none;color:var(--danger)"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelNovoOrBtn" class="btn ghost">Cancelar</button>
+        <button id="confirmNovoOrBtn" class="btn primary">Criar Orçamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating calendar due-events panel (always visible, any view) -->
+  <div id="calDuePanel" class="cal-due-panel" style="display:none"></div>
+
+  <div id="toast-container"></div>
+  <script src="/dashboard/app.js?v=71"></script>
+</body>
+</html>
