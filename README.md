@@ -23,8 +23,12 @@ resolution) documented rather than hidden.
 
 ## Screenshots
 
-> _Add screenshots here — e.g. `docs/screenshots/dashboard.png`,
-> `docs/screenshots/nefs.png`, `docs/screenshots/calendar.png`._
+| | |
+|---|---|
+| **Orçamentos dashboard** | ![Dashboard](docs/screenshots/dashboard.png) |
+| **Alerts & prioritization** | ![Alerts](docs/screenshots/alerts.png) |
+| **NEFs (supplier purchase orders)** | ![NEFs](docs/screenshots/nefs.png) |
+| **Calendar** | ![Calendar](docs/screenshots/calendar.png) |
 
 ## Tech stack
 
