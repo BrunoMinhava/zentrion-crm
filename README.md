@@ -10,7 +10,10 @@ single SQLite file, no external services required to run it.
 > **This is a portfolio/demo project.** All company names, people, NIFs,
 > addresses, phone numbers and supplier names in this repository are
 > fictional. The seed database ships with several dozen fabricated demo
-> records so the app is fully explorable out of the box.
+> records so the app is fully explorable out of the box. As a demo, not
+> every feature is polished to 100% — see [Known issues](#known-issues)
+> below for the couple of things that are deliberately left as-is rather
+> than silently patched over.
 
 ## Objective
 
@@ -188,6 +191,16 @@ behavior, which was out of scope for a refactor-only pass:
 
 ## Roadmap
 
+- **Replace the rule-based classification with an AI/ML-based classifier.**
+  Right now, deciding a quote's state (`app/logic.py`), matching supplier
+  purchase-order PDFs (`app/nef_parser.py`, `app/nef_sync.py`), and
+  extracting reference numbers (`app/ref_extractor.py`) are all done with
+  keyword lists, regex, and a fair amount of hand-tuned heuristics — you
+  can see that plainly in the `TARGET_RELAX_REFS` allowlist and similar
+  patches. Swapping those for an LLM/ML-based classifier is the biggest
+  lever for real precision gains, and was the intended next step — it's
+  just deliberately kept out of scope here so this iteration could focus
+  on getting the architecture and fundamentals right first.
 - Fix the two known bugs above.
 - Split `bot/worker.py` (currently a single 1,100+ line sync engine) into
   smaller modules, mirroring the `app/routers` + `app/services` split
